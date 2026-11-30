@@ -814,3 +814,87 @@ legend {
     flex-wrap: wrap;
   }
 }
+.scenario-form > h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.scenario-form .choices {
+  margin-top: 20px;
+  flex-wrap: wrap;
+}
+.scenario-form fieldset {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.field-grid,
+.observation-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 16px;
+}
+.field-grid input {
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  min-width: 0;
+}
+.service-status {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+}
+.service-status label:has(input[type='checkbox']) {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.service-status + .service-status {
+  border-top: 1px solid var(--line);
+}
+.overview,
+.card + .card.form {
+  margin-top: 20px;
+}
+.observation-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+}
+.observation-grid h3 {
+  font-weight: 650;
+  color: var(--accent);
+  margin: 7px 0;
+}
+.reading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.86rem;
+}
+.reading dd {
+  text-align: right;
+}
+.reading small {
+  display: block;
+  color: var(--muted);
+}
+.service-name {
+  margin-top: 10px;
+  font-weight: 600;
+}
+@media (max-width: 650px) {
+  .service-status {
+    grid-template-columns: 1fr;
+  }
+  .scenario-form .choices {
+    align-items: stretch;
+  }
+  .field-grid select {
+    min-width: 0;
+  }
+}

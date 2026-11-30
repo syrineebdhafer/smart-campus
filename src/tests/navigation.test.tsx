@@ -10,7 +10,6 @@ import {
 import { MemoryRouter } from 'react-router-dom'
 import { AppRoutes } from '../App'
 import { useCampus } from '../context/contextManager'
-import { initialContext } from '../simulation/contextSimulator'
 
 function visit(path = '/') {
   render(
@@ -21,7 +20,7 @@ function visit(path = '/') {
 }
 afterEach(() => {
   cleanup()
-  useCampus.setState({ context: initialContext, theme: 'light', read: [] })
+  useCampus.setState(useCampus.getInitialState(), true)
   localStorage.clear()
 })
 
@@ -103,4 +102,41 @@ describe('Navigation et interactions', () => {
     )
     expect(JSON.parse(localStorage.getItem('sc-read')!)).toEqual(['horaires'])
   })
+})
+
+it('rejoue un préréglage depuis le formulaire puis rétablit les observations réelles', () => {
+  visit('/simulateur')
+  fireEvent.change(screen.getByLabelText('Scénario prédéfini'), {
+    target: { value: 'Campus fermé en soirée' },
+  })
+  expect(useCampus.getState().context.mode).toBe('real')
+  fireEvent.click(screen.getByRole('button', { name: 'Appliquer le scénario' }))
+  fireEvent.click(screen.getByText('Voir le tableau de bord'))
+  expect(screen.getByRole('heading', { name: '21 h 00' })).toBeTruthy()
+  expect(screen.getAllByText('Fermé')).toHaveLength(4)
+  fireEvent.click(screen.getByText('Modifier le contexte'))
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Revenir au contexte réel' }),
+  )
+  expect(screen.getByText('Mode actif · Réel')).toBeTruthy()
+  expect(
+    useCampus.getState().context.environmental.services.restaurant.available
+      .source,
+  ).toBe('unavailable')
+})
+
+it('publie la préférence déclarée depuis la page de profil', () => {
+  visit('/profil')
+  fireEvent.change(screen.getByLabelText('Préférence d’accessibilité'), {
+    target: { value: 'Texte agrandi' },
+  })
+  fireEvent.click(
+    within(screen.getByRole('navigation')).getByRole('link', {
+      name: 'Tableau de bord',
+    }),
+  )
+  expect(screen.getByText('Texte agrandi')).toBeTruthy()
+  expect(useCampus.getState().context.user.accessibility.source).toBe(
+    'declared',
+  )
 })

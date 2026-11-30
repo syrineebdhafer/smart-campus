@@ -51,3 +51,21 @@ Ces vérifications couvrent la phase d’interface. Elles ne mesurent ni la pert
 ### Travaux restants
 
 Formaliser les règles de raisonnement, relier leurs résultats aux adaptations de l’IHM, calculer et expliquer les recommandations, définir le graphe piéton du campus et calculer les itinéraires. Une fois ces moteurs intégrés, alimenter le journal avec les décisions effectivement produites et évaluer les scénarios des cinq TD.
+
+## 30 novembre 2026 · Phase 2 — Modélisation et acquisition
+
+### Évolution de l’architecture
+
+Le contexte plat de phase 1 devient un modèle à cinq catégories. Chaque valeur porte sa provenance. Les contrats des futurs moteurs utilisent le type enrichi. Le simulateur garde un brouillon indépendant du contexte effectif. Les sept préréglages illustrent l’arrivée matinale, les démarches administratives, la saturation, la fermeture en soirée, la perte de connexion, la faible luminosité et un besoin d’accessibilité.
+
+Le gestionnaire réutilise les clés de stockage du scénario, du thème et des notifications. Il sait relire le format court de la phase 1. Une clé supplémentaire conserve les déclarations de profil. Les coordonnées reçues sur demande restent en mémoire et tout changement de mode invalide une requête de localisation encore en cours. Le dictionnaire des services fournit le bâtiment et la zone exclusivement en simulation.
+
+### Parcours et lien avec les TD
+
+Le TD1 se matérialise dans le tableau de bord par les attributs, leur valeur et leur provenance. Le TD3 distingue acquisition, gestion et projection du contexte effectif. Le TD5 dispose d’un cycle de préparation, application et retour au réel. Le scénario de fermeture en soirée permet par exemple de constater les quatre fermetures simulées, puis de retrouver des disponibilités inconnues après retour au contexte réel. Cette transition prépare l’évaluation de futures règles d’adaptation.
+
+### Vérifications et limites
+
+Le build et le lint se terminent avec le code 0. Vitest valide 26 tests répartis entre 17 tests du contexte et neuf tests d’interface. Les sept tests de navigation et d’interaction de la phase 1 restent opérationnels. Les tests reproduisent aussi les changements d’heure, de réseau, de taille de fenêtre et de thème système, ainsi que le refus de géolocalisation et une réponse tardive après changement de mode.
+
+Le [modèle contextuel](CONTEXT_MODEL.md) consigne le dictionnaire des attributs, le diagramme, le cycle d’acquisition et les limites techniques. Les moteurs de décision, de recommandation et d’itinéraire constituent les prochaines étapes. Aucun backend ni paquet applicatif supplémentaire n’a été introduit.

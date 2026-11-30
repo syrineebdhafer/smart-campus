@@ -1,3 +1,4 @@
+import { DeclaredPreferences } from '../components/ContextFields'
 import { Link } from 'react-router-dom'
 import { Bell, Sparkles, Moon, Sun } from 'lucide-react'
 import { PageTitle, EmptyState } from '../components/UI'
@@ -26,7 +27,8 @@ export function Recommendations() {
   )
 }
 export function Notifications() {
-  const { read, markRead } = useCampus()
+  const read = useCampus((state) => state.read)
+  const markRead = useCampus((state) => state.markRead)
   return (
     <>
       <PageTitle
@@ -54,7 +56,8 @@ export function Notifications() {
   )
 }
 export function Profile() {
-  const { theme, setTheme } = useCampus()
+  const theme = useCampus((state) => state.theme)
+  const setTheme = useCampus((state) => state.setTheme)
   return (
     <>
       <PageTitle
@@ -87,6 +90,7 @@ export function Profile() {
           </div>
         </fieldset>
       </section>
+      <DeclaredPreferences />
     </>
   )
 }

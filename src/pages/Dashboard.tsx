@@ -15,15 +15,17 @@ import {
 import { CampusPlan } from '../components/CampusPlan'
 import { useCampus } from '../context/contextManager'
 import { services, suggestions } from '../data/campus'
+import { ContextOverview } from '../components/ContextOverview'
 export function Dashboard() {
-  const { context } = useCampus()
-  const place = services.find((s) => s.id === context.placeId)!
+  const context = useCampus((state) => state.context)
+  const simulated = context.mode === 'simulation'
+  const place = services.find((s) => s.id === context.spatial.placeId.value)
   const date = new Intl.DateTimeFormat('fr-FR', {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
     year: 'numeric',
-  }).format(new Date())
+  }).format(new Date(context.temporal.date.value + 'T12:00:00'))
   return (
     <>
       <div className="dashboard-title">
@@ -52,12 +54,13 @@ export function Dashboard() {
           </Link>
         </div>
         <div className="hero-art">
-          <CampusPlan selected={place.id} />
+          <CampusPlan selected={place?.id} />
         </div>
       </section>
       <div className="section-head">
         <h2>
-          Mon contexte <span className="chip">Simulé</span>
+          Mon contexte{' '}
+          <span className="chip">{simulated ? 'Simulé' : 'Réel'}</span>
         </h2>
         <Link to="/simulateur">
           <SlidersHorizontal size={15} /> Modifier le contexte
@@ -68,21 +71,21 @@ export function Dashboard() {
           {
             icon: MapPin,
             label: 'Localisation',
-            value: place.name,
-            foot: place.building,
+            value: place?.name ?? 'Lieu inconnu',
+            foot: place?.building ?? 'Bâtiment indisponible',
             color: 'blue',
           },
           {
             icon: Clock3,
-            label: 'Heure du scénario',
-            value: context.time.replace(':', ' h '),
-            foot: 'Horloge simulée',
+            label: simulated ? 'Heure du scénario' : 'Heure locale',
+            value: context.temporal.time.value?.replace(':', ' h '),
+            foot: simulated ? 'Horloge simulée' : 'Horloge du navigateur',
             color: 'amber',
           },
           {
             icon: GraduationCap,
             label: 'Activité en cours',
-            value: context.activity,
+            value: context.user.activity.value ?? 'Non renseignée',
             foot: 'Profil étudiant',
             color: 'green',
           },
@@ -159,6 +162,7 @@ export function Dashboard() {
           ))}
         </section>
       </div>
+      <ContextOverview />
     </>
   )
 }

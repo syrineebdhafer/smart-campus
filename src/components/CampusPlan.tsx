@@ -210,15 +210,17 @@ export function CampusPlan({ selected }: { selected?: string }) {
         fill="#ece3ca"
       />
       {objects.sort((a, b) => a.depth - b.depth).map((o) => o.el)}
-      <g transform={`translate(${pin[0]} ${pin[1]})`}>
-        <path
-          d="M0 0C-3 -4 -10 -11 -10 -17a10 10 0 0 1 20 0C10 -11 3 -4 0 0"
-          fill="#2863e9"
-          stroke="white"
-          strokeWidth="2"
-        />
-        <circle cy="-17" r="3" fill="white" />
-      </g>
+      {active && (
+        <g transform={`translate(${pin[0]} ${pin[1]})`}>
+          <path
+            d="M0 0C-3 -4 -10 -11 -10 -17a10 10 0 0 1 20 0C10 -11 3 -4 0 0"
+            fill="#2863e9"
+            stroke="white"
+            strokeWidth="2"
+          />
+          <circle cy="-17" r="3" fill="white" />
+        </g>
+      )}
     </svg>
   )
 }

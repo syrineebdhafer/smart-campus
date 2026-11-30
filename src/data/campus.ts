@@ -5,6 +5,7 @@ export const services: CampusService[] = [
     name: 'Bibliothèque centrale',
     category: 'Études',
     building: 'Bâtiment A',
+    zone: 'Quartier des études',
     hours: '08 h – 19 h',
     description:
       'Un espace de lecture avec des salles de travail en groupe et un fonds documentaire universitaire.',
@@ -16,6 +17,7 @@ export const services: CampusService[] = [
     name: 'Restaurant universitaire',
     category: 'Restauration',
     building: 'Bâtiment B',
+    zone: 'Espace de vie',
     hours: '11 h 30 – 14 h 30',
     description:
       'Le restaurant du campus propose un repas chaud et une option végétarienne.',
@@ -27,6 +29,7 @@ export const services: CampusService[] = [
     name: 'Pôle informatique',
     category: 'Études',
     building: 'Bâtiment C',
+    zone: 'Quartier des études',
     hours: '08 h – 18 h',
     description:
       'Des salles équipées pour les travaux pratiques et les projets informatiques.',
@@ -38,6 +41,7 @@ export const services: CampusService[] = [
     name: 'Service de scolarité',
     category: 'Administration',
     building: 'Bâtiment D',
+    zone: 'Accueil administratif',
     hours: '09 h – 16 h',
     description:
       'Un guichet pour les inscriptions, les attestations et le suivi des dossiers étudiants.',

@@ -1,6 +1,6 @@
 # Smart Campus
 
-Projet du module Informatique Pervasive et IHM. Cette première phase fournit neuf interfaces en français pour explorer le campus fictif Horizon et manipuler un contexte étudiant simulé. L’application fonctionne dans le navigateur, sans backend ni clé d’API.
+Projet du module Informatique Pervasive et IHM. Les neuf interfaces en français permettent d’explorer le campus fictif Horizon, d’observer le contexte du navigateur et de rejouer sept scénarios étudiants. L’application fonctionne dans le navigateur, sans backend ni clé d’API.
 
 ## Démarrage
 
@@ -20,7 +20,7 @@ Environnement de validation utilisé sous Windows avec Node.js 24 et npm. Sur un
 3. Dans **Services universitaires**, rechercher le restaurant, ouvrir sa fiche puis choisir **Localiser sur la carte**. Changer de bâtiment depuis la carte et consulter sa fiche.
 4. Ouvrir **Profil et préférences**, sélectionner le thème sombre puis recharger la page. Le thème, le scénario et les lectures de notifications sont conservés pour cette origine dans le navigateur.
 
-Les recommandations sont des exemples éditoriaux. Le journal reste vide en attendant les premières décisions automatiques. La date du bandeau provient du navigateur, tandis que l’heure du scénario est saisie dans le simulateur.
+Les recommandations sont des exemples éditoriaux. Le journal reste vide en attendant les premières décisions automatiques. Le mode actif détermine la date et l’heure affichées. La section **Observations du contexte** précise la provenance de chaque valeur. Le [modèle contextuel](docs/CONTEXT_MODEL.md) décrit l’acquisition, les attributs et les limites.
 
 ## Organisation
 
@@ -29,3 +29,4 @@ React Router relie les écrans de `src/pages`. Les composants communs et le plan
 Une installation sur un hébergement statique devra rediriger les routes applicatives vers `index.html` pour permettre l’ouverture directe d’une fiche.
 
 Le [journal de développement](docs/DEVELOPMENT_LOG.md) détaille les décisions, les liens avec les cinq TD, les validations et les travaux restants.
+

@@ -1,5 +1,6 @@
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
-import { useState } from 'react'
+import { observeBrowser } from '../context/acquisition'
+import { useEffect, useState } from 'react'
 import {
   Layers3,
   Bell,
@@ -17,7 +18,9 @@ export function Layout() {
   useTheme()
   const { pathname } = useLocation()
   const [open, setOpen] = useState(false)
-  const { read, storageError } = useCampus()
+  const read = useCampus((state) => state.read)
+  const storageError = useCampus((state) => state.storageError)
+  useEffect(() => observeBrowser(useCampus.getState().refresh), [])
   const unread = notifications.filter((n) => !read.includes(n.id)).length
   const title =
     groups.flatMap((g) => g.items).find((i) => i.to === pathname)?.label ??
