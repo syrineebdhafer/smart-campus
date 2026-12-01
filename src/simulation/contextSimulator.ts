@@ -1,3 +1,5 @@
+import { campusGraph } from '../data/campusGraph'
+import { percent } from '../data/adaptationConfig'
 import { services } from '../data/campus'
 import {
   activities,
@@ -70,6 +72,20 @@ const definitions: [string, Partial<Scenario>][] = [
     { accessibility: 'Contraste renforcé' },
   ],
 ]
+definitions.push(
+  [
+    'Déplacement normal vers un service',
+    { routeDestination: 'restaurant', time: '12:30' },
+  ],
+  [
+    'Passage principal temporairement fermé',
+    { routeDestination: 'restaurant', time: '12:30', closedPassages: ['ab'] },
+  ],
+  [
+    'Étudiant nécessitant un itinéraire sans marches',
+    { routeDestination: 'restaurant', time: '12:30', routeStepFree: true },
+  ],
+)
 export const presets = definitions.map(([name, overrides]) => ({
   name,
   scenario: { ...initialScenario, ...overrides },
@@ -106,6 +122,15 @@ export function readScenario(raw: unknown): Scenario | null {
       time: s.time,
     }
   if (
+    (s.lightPercent !== undefined && !percent(s.lightPercent)) ||
+    (s.closedPassages !== undefined &&
+      (!Array.isArray(s.closedPassages) ||
+        !s.closedPassages.every((id) =>
+          campusGraph.edges.some((e) => e.id === id),
+        ))) ||
+    (s.routeStepFree !== undefined && typeof s.routeStepFree !== 'boolean') ||
+    (s.routeDestination !== undefined &&
+      !services.some((p) => p.id === s.routeDestination)) ||
     !isDate(s.date) ||
     !needs.includes(s.need!) ||
     !accessibilityOptions.includes(s.accessibility!) ||
@@ -119,6 +144,7 @@ export function readScenario(raw: unknown): Scenario | null {
       const status = s.services?.[p.id]
       return (
         status &&
+        (status.crowdPercent === undefined || percent(status.crowdPercent)) &&
         crowds.includes(status.crowd) &&
         typeof status.available === 'boolean'
       )
@@ -127,6 +153,9 @@ export function readScenario(raw: unknown): Scenario | null {
     return null
   return {
     source: 'simulation',
+    closedPassages: [...new Set(s.closedPassages ?? [])].sort(),
+    routeStepFree: s.routeStepFree === true,
+    routeDestination: s.routeDestination,
     placeId: s.placeId!,
     activity: s.activity!,
     time: s.time,
@@ -135,11 +164,12 @@ export function readScenario(raw: unknown): Scenario | null {
     accessibility: s.accessibility!,
     device: s.device!,
     light: s.light!,
+    lightPercent: s.lightPercent,
     online: s.online,
     services: Object.fromEntries(
       services.map((p) => {
-        const { crowd, available } = s.services![p.id]
-        return [p.id, { crowd, available }]
+        const { crowd, available, crowdPercent } = s.services![p.id]
+        return [p.id, { crowd, available, crowdPercent }]
       }),
     ),
   }

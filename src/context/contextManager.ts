@@ -1,3 +1,29 @@
+import {
+  recommend,
+  rankingChanges,
+  type Ranking,
+  type JournalEntry,
+} from '../engines/recommendationEngine'
+import {
+  campusNetwork,
+  type Network,
+  type Route,
+} from '../engines/navigationEngine'
+import { routeChanges } from '../engines/navigationEvents'
+import { campusGraph } from '../data/campusGraph'
+import { interpretContext, type Facts } from '../engines/contextReasoning'
+import {
+  adapt,
+  transitions,
+  isNotice,
+  type View,
+  type EventEntry,
+} from '../engines/adaptationEngine'
+import {
+  thresholds,
+  simulatedLight,
+  simulatedCrowd,
+} from '../data/adaptationConfig'
 import { create } from 'zustand'
 import { services } from '../data/campus'
 import { readLocal, saveLocal } from '../utils/storage'
@@ -86,6 +112,10 @@ function project(input: Inputs): CampusContext {
       ),
     },
     environmental: {
+      lightPercent: datum(
+        s ? (s.lightPercent ?? simulatedLight[s.light]) : null,
+        'simulated',
+      ),
       light: datum(s?.light, 'simulated'),
       services: Object.fromEntries(
         services.map((service) => {
@@ -93,6 +123,12 @@ function project(input: Inputs): CampusContext {
           return [
             service.id,
             {
+              crowdPercent: datum(
+                status
+                  ? (status.crowdPercent ?? simulatedCrowd[status.crowd])
+                  : null,
+                'simulated',
+              ),
               crowd: datum(status?.crowd, 'simulated'),
               available: datum(status?.available, 'simulated'),
             },
@@ -114,6 +150,10 @@ function loadPreferences(): Preferences {
   return {
     activity:
       p?.activity && activities.includes(p.activity) ? p.activity : null,
+    favoriteId: services.some((s) => s.id === p?.favoriteId)
+      ? p!.favoriteId
+      : null,
+    stepFreeRequired: p?.stepFreeRequired === true,
     need: p?.need && needs.includes(p.need) ? p.need : null,
     accessibility:
       p?.accessibility && accessibilityOptions.includes(p.accessibility)
@@ -121,7 +161,38 @@ function loadPreferences(): Preferences {
         : null,
   }
 }
+function networkFor(input: Inputs, manual: string | null, prior?: Network) {
+  return campusNetwork(
+    manual ?? input.scenario?.placeId ?? null,
+    {
+      stepFree: !!(
+        input.preferences.stepFreeRequired || input.scenario?.routeStepFree
+      ),
+      closed: input.scenario?.closedPassages ?? [],
+    },
+    prior,
+  )
+}
 interface State extends Inputs {
+  network: Network
+  manualOrigin: string | null
+  destination: string | null
+  route: Route | null
+  routeComparison: { before: Route | null; after: Route | null } | null
+  setOrigin: (id: string | null) => void
+  setDestination: (id: string | null) => void
+
+  facts: Facts
+  view: View
+  ranking: Ranking
+  rankingComparison: { before: Ranking; after: Ranking } | null
+  journal: JournalEntry[]
+  notices: JournalEntry[]
+  comparison: EventEntry[] | null
+  clearJournal: () => void
+  visit: string | null
+  selectVisit: (id: string) => void
+
   context: CampusContext
   theme: Theme
   read: string[]
@@ -133,12 +204,14 @@ interface State extends Inputs {
   returnReal: () => void
   resetContext: () => void
   setPreferences: (p: Preferences) => void
-  setTheme: (t: Theme) => void
+  setTheme: (t: Theme | null) => void
   markRead: (ids: string[]) => void
   requestPosition: () => Promise<void>
 }
 export function createCampusStore() {
   let request = 0
+  let sequence = 0
+  const makeId = () => 'event-' + ++sequence
   const theme = readLocal('sc-theme')
   const read = readLocal('sc-read')
   const inputs: Inputs = {
@@ -149,14 +222,107 @@ export function createCampusStore() {
     declaredTheme: theme === 'dark' || theme === 'light' ? theme : null,
   }
   return create<State>((set, get) => {
+    const context = project(inputs)
+    const facts = interpretContext(context)
+    const view = adapt(facts)
+    const network = networkFor(inputs, null)
+    const destination = inputs.scenario?.routeDestination ?? null
+    const route = destination ? network.routes[destination] : null
+    const ranking = recommend(facts, inputs.preferences, network)
+    const initial = transitions(
+      undefined,
+      view,
+      context.mode,
+      context.updatedAt,
+      makeId,
+    )
     function update(patch: Partial<State>) {
       const state = get()
-      set({ ...patch, context: project({ ...state, ...patch }) })
+      const context = project({ ...state, ...patch })
+      const facts = interpretContext(context)
+      const view = adapt(facts, state.view)
+      const events = transitions(
+        state.view,
+        view,
+        context.mode,
+        context.updatedAt,
+        makeId,
+      )
+      const input = { ...state, ...patch }
+      const network = networkFor(input, input.manualOrigin, state.network)
+      const route = input.destination ? network.routes[input.destination] : null
+      const navEvents = routeChanges(
+        state.route,
+        route,
+        context.mode,
+        context.updatedAt,
+        makeId,
+      )
+      const ranking = recommend(facts, input.preferences, network)
+      const changes = rankingChanges(
+        state.ranking,
+        ranking,
+        context.mode,
+        context.updatedAt,
+        makeId,
+      )
+      const journalBatch = [...events, ...changes, ...navEvents]
+      const notices = [
+        ...events.filter(isNotice),
+        ...changes.filter(
+          (e) =>
+            e.rule === 'REC-CHOIX' ||
+            (e.rule === 'REC-ALTERNATIVES' &&
+              !changes.some((c) => c.rule === 'REC-CHOIX')),
+        ),
+      ]
+      set({
+        ...patch,
+        network,
+        route,
+        routeComparison:
+          'scenario' in patch
+            ? patch.scenario
+              ? { before: state.route, after: route }
+              : null
+            : state.routeComparison,
+        context,
+        facts,
+        view,
+        ranking,
+        rankingComparison:
+          'scenario' in patch
+            ? patch.scenario
+              ? { before: state.ranking, after: ranking }
+              : null
+            : state.rankingComparison,
+        theme: view.theme,
+        visit:
+          state.visit &&
+          view.services[state.visit]?.visitAllowed &&
+          network.routes[state.visit]?.status !== 'unreachable'
+            ? state.visit
+            : null,
+        comparison:
+          'scenario' in patch
+            ? patch.scenario
+              ? events
+              : null
+            : state.comparison,
+        journal: journalBatch.length
+          ? [...journalBatch, ...state.journal].slice(0, thresholds.logLimit)
+          : state.journal,
+        notices: notices.length
+          ? [...notices, ...state.notices].slice(0, thresholds.logLimit)
+          : state.notices,
+      })
     }
     function changeMode(scenario: Scenario | null) {
       request++
       update({
         scenario,
+        manualOrigin: null,
+        destination: get().destination ?? scenario?.routeDestination ?? null,
         sensors: sampleSensors(),
         position: null,
         locating: false,
@@ -166,8 +332,46 @@ export function createCampusStore() {
     }
     return {
       ...inputs,
-      context: project(inputs),
-      theme: inputs.declaredTheme ?? 'light',
+      network,
+      destination,
+      route,
+      manualOrigin: null,
+      routeComparison: null,
+      setOrigin: (id) => {
+        if (
+          id !== get().manualOrigin &&
+          (id === null || campusGraph.vertices.some((v) => v.id === id))
+        )
+          update({ manualOrigin: id })
+      },
+      setDestination: (id) => {
+        if (
+          id !== get().destination &&
+          (id === null || services.some((s) => s.id === id))
+        )
+          update({ destination: id })
+      },
+      context,
+      facts,
+      view,
+      theme: view.theme,
+      ranking,
+      rankingComparison: null,
+      journal: [
+        ...initial,
+        ...routeChanges(null, route, context.mode, context.updatedAt, makeId),
+      ],
+      notices: initial.filter(isNotice),
+      comparison: null,
+      visit: null,
+      clearJournal: () => set({ journal: [] }),
+      selectVisit: (id) => {
+        if (
+          get().view.services[id]?.visitAllowed &&
+          get().network.routes[id]?.status !== 'unreachable'
+        )
+          set({ visit: id })
+      },
       read: Array.isArray(read)
         ? read.filter((id): id is string => typeof id === 'string')
         : [],
@@ -200,7 +404,6 @@ export function createCampusStore() {
       resetContext: () => changeMode(null),
       setTheme: (theme) =>
         update({
-          theme,
           declaredTheme: theme,
           storageError: !saveLocal('sc-theme', theme),
         }),
@@ -211,7 +414,13 @@ export function createCampusStore() {
         }),
       markRead: (ids) => {
         const read = [...new Set([...get().read, ...ids])]
-        set({ read, storageError: !saveLocal('sc-read', read) })
+        set({
+          read,
+          storageError: !saveLocal(
+            'sc-read',
+            read.filter((id) => !id.startsWith('event-')),
+          ),
+        })
       },
       requestPosition: async () => {
         if (get().scenario || get().locating) return

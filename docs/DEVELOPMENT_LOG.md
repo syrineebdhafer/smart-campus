@@ -69,3 +69,37 @@ Le TD1 se matérialise dans le tableau de bord par les attributs, leur valeur et
 Le build et le lint se terminent avec le code 0. Vitest valide 26 tests répartis entre 17 tests du contexte et neuf tests d’interface. Les sept tests de navigation et d’interaction de la phase 1 restent opérationnels. Les tests reproduisent aussi les changements d’heure, de réseau, de taille de fenêtre et de thème système, ainsi que le refus de géolocalisation et une réponse tardive après changement de mode.
 
 Le [modèle contextuel](CONTEXT_MODEL.md) consigne le dictionnaire des attributs, le diagramme, le cycle d’acquisition et les limites techniques. Les moteurs de décision, de recommandation et d’itinéraire constituent les prochaines étapes. Aucun backend ni paquet applicatif supplémentaire n’a été introduit.
+
+## 1er décembre 2026 · Phase 3 — Raisonnement et adaptation dynamique
+
+### Décisions d’architecture
+
+La publication du contexte effectif appelle systématiquement le raisonnement puis l’adaptation dans le gestionnaire Zustand. Les changements de capteur, de préférence ou de scénario traversent ainsi la même chaîne. La vue effective et ses transitions sont publiées ensemble. Les composants affichent cette vue sans déclencher de deuxième décision.
+
+Les horaires hebdomadaires fictifs, les seuils et la capacité du journal sont centralisés. La luminosité et l’affluence du simulateur acceptent désormais des pourcentages pour rendre les bornes mesurables. Les anciens scénarios qualitatifs restent lisibles. Une mesure indisponible reste inconnue. La proximité repose exclusivement sur les bâtiments et les zones du catalogue.
+
+### Résultats observables
+
+Les quinze règles modifient le thème, l’accessibilité, la disposition, la disponibilité des actions, l’ordre de l’annuaire et les informations de proximité et de fermeture. Le journal et les notifications de session sont bornés. Le simulateur expose les résultats réels de l’application de chaque scénario. Le choix d’un service pour une visite est une action locale. Une fermeture ou une indisponibilité annule la sélection.
+
+### Validation et suite
+
+Le build et le lint ont réussi. Vitest a exécuté 50 tests, dont les 26 tests antérieurs et 24 nouveaux cas. Les cas de seuil, de fermeture hebdomadaire, d’arbitrage simultané, de retour en ligne et de déduplication sont détaillés dans le [cahier de scénarios](TEST_SCENARIOS.md). Les décisions et leur justification figurent dans le [catalogue des règles](ADAPTATION_RULES.md). Les flux réellement exécutés sont présentés dans [l’architecture du système](SYSTEM_ARCHITECTURE.md).
+
+Les prochaines phases pourront exploiter les faits interprétés pour classer les recommandations, calculer des trajets sur un graphe et permettre le démarrage hors ligne après rechargement.
+
+## 1er décembre 2026 · Phase 4 — Recommandations contextuelles
+
+Le moteur de recommandation consomme les faits du raisonnement et les préférences du profil. Il évalue l’éligibilité avant de classer les visites immédiates. Les poids effectifs et les données manquantes restent consultables pour chaque service. Le catalogue fictif distingue les accès sans marches renseignés des accès inconnus.
+
+Le tableau de bord et la page Recommandations utilisent le résultat calculé. L’annuaire conserve les quatre services. Les fiches exposent les alternatives et le simulateur affiche le premier choix, les scores et les alternatives avant et après application. Les changements significatifs alimentent le journal de session sous quatre identifiants REC distincts des règles R01 à R15.
+
+Le build et le lint réussissent. Vitest valide 62 tests, dont 12 nouveaux cas. Le [modèle du moteur](RECOMMENDATION_ENGINE.md) fournit la formule, les hypothèses et deux exemples vérifiés. Le calcul d’itinéraires et la PWA restent prévus pour les phases suivantes.
+
+## 1er décembre 2026 · Phase 5 — Navigation contextuelle
+
+Le même plan isométrique accueille quatre bâtiments tirés du catalogue, trois intersections et une entrée. Les dix passages pondérés alimentent Dijkstra en TypeScript. La carte propose un départ manuel, la destination, les étapes, les fermetures, les escaliers, un zoom et un recentrage. La consultation de l’emplacement reste disponible pour les services fermés.
+
+La proximité du classement repose sur la distance autorisée ; les cinq poids restent inchangés. Le store conserve la destination choisie, recalcule après modification des contraintes et partage les résultats entre carte, simulateur et recommandations. Les dix préréglages comprennent trois parcours de navigation. Les événements NAV complètent les familles R et REC.
+
+Les validations réussissent avec 83 tests. Le [dossier navigation](NAVIGATION_ENGINE.md) détaille le modèle, l’algorithme, la complexité et les parcours vérifiés. Aucune dépendance, API cartographique ni infrastructure serveur supplémentaire.

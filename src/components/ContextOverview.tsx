@@ -32,6 +32,7 @@ function Reading<T>({
   )
 }
 export function ContextOverview() {
+  const serviceViews = useCampus((s) => s.view.services)
   const c = useCampus((s) => s.context)
   return (
     <section className="card detail overview">
@@ -125,7 +126,11 @@ export function ContextOverview() {
         <section>
           <h3>Environnement</h3>
           <dl>
-            <Reading label="Luminosité ambiante" data={c.environmental.light} />
+            <Reading
+              label="Luminosité ambiante"
+              data={c.environmental.lightPercent}
+              format={(v) => v + ' %'}
+            />
             {services.map((s) => (
               <div key={s.id}>
                 <dt className="service-name">{s.name}</dt>
@@ -133,12 +138,19 @@ export function ContextOverview() {
                   <dl>
                     <Reading
                       label="Affluence"
-                      data={c.environmental.services[s.id].crowd}
+                      data={c.environmental.services[s.id].crowdPercent}
+                      format={(v) => v + ' %'}
                     />
                     <Reading
-                      label="Disponibilité"
+                      label="Disponibilité du scénario"
                       data={c.environmental.services[s.id].available}
-                      format={(v) => (v ? 'Disponible' : 'Fermé')}
+                      format={(v) =>
+                        v
+                          ? 'Disponible'
+                          : serviceViews[s.id].status === 'Fermé'
+                            ? 'Fermé'
+                            : 'Indisponible'
+                      }
                     />
                   </dl>
                 </dd>

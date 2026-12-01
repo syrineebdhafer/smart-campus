@@ -81,3 +81,9 @@ La luminosité, l’affluence et la disponibilité dépendent exclusivement du s
 | Tests d’interface | Neuf cas, dont les sept parcours de phase 1, un aller-retour simulation/réel et la déclaration d’une préférence depuis le profil |
 
 Les tests d’acquisition utilisent jsdom, des événements contrôlés et une horloge de test. Le refus de localisation, le succès et la réponse tardive sont vérifiés avec un fournisseur GPS de test. La validation ne demande aucune coordonnée personnelle.
+
+## Phase 5 · Contexte de navigation
+
+Le scénario accepte les champs facultatifs `closedPassages` (identifiants de passages fictifs), `routeStepFree` (booléen simulé) et `routeDestination` (service cible proposé). Les anciens scénarios restent lisibles. La préférence déclarée `stepFreeRequired` du profil reste prioritaire. Le choix manuel de départ est un identifiant du graphe gardé en session ; il ne modifie pas les observations GPS ni le bâtiment du scénario. Le simulateur reprend son propre départ à l’application.
+
+Le raisonnement transmet l’identifiant du lieu du campus lorsqu’il est connu. Les zones restent affichables pour l’orientation. Le classement utilise désormais la distance du trajet autorisé. Une position géographique réelle seule laisse cette distance inconnue.

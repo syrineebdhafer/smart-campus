@@ -1,3 +1,6 @@
+import { ConstraintText } from '../components/RouteDetails'
+import { comparisonReason, routeLabel } from '../engines/navigationEvents'
+import { campusGraph, passageName, vertexName } from '../data/campusGraph'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { MapPin, SlidersHorizontal } from 'lucide-react'
@@ -13,15 +16,25 @@ import {
   needs,
   accessibilityOptions,
   devices,
-  crowds,
-  lightLevels,
 } from '../types/campus'
 import type { Scenario } from '../types/campus'
+import { RankingComparison } from '../components/RecommendationDetails'
+import { ChangeList } from './Journal'
+import {
+  simulatedCrowd,
+  simulatedLight,
+  thresholds,
+} from '../data/adaptationConfig'
 import { Choice } from '../components/ContextFields'
 import { PageTitle } from '../components/UI'
 
 export function Simulator() {
   const scenario = useCampus((s) => s.scenario)
+  const routePair = useCampus((s) => s.routeComparison)
+  const dest = useCampus((s) => s.destination)
+  const comparison = useCampus((s) => s.comparison)
+  const facts = useCampus((s) => s.facts)
+  const view = useCampus((s) => s.view)
   const locating = useCampus((s) => s.locating)
   const geoStatus = useCampus((s) => s.geoStatus)
   const [draft, setDraft] = useState(scenario ?? initialScenario)
@@ -176,12 +189,31 @@ export function Simulator() {
           <fieldset>
             <legend>Environnement et équipement</legend>
             <div className="field-grid">
-              <Choice
-                label="Luminosité"
-                value={draft.light}
-                options={lightLevels}
-                onChange={(v) => edit('light', v)}
-              />
+              <label>
+                Luminosité simulée ·{' '}
+                {draft.lightPercent ?? simulatedLight[draft.light]} %
+                <input
+                  type="range"
+                  min="0"
+                  max="100"
+                  value={draft.lightPercent ?? simulatedLight[draft.light]}
+                  onChange={(e) => {
+                    const value = Number(e.target.value)
+                    setDraft({
+                      ...draft,
+                      lightPercent: value,
+                      light:
+                        value < thresholds.darkBelow
+                          ? 'Faible'
+                          : value > thresholds.lightAbove
+                            ? 'Forte'
+                            : 'Modérée',
+                    })
+                    setPreset('')
+                    setMessage('')
+                  }}
+                />
+              </label>
               <Choice
                 label="Connexion simulée"
                 value={draft.online ? 'En ligne' : 'Hors ligne'}
@@ -197,23 +229,86 @@ export function Simulator() {
             </div>
           </fieldset>
           <fieldset>
+            <legend>Contraintes de navigation</legend>
+            <p>
+              {dest
+                ? 'Destination sélectionnée · ' +
+                  vertexName(dest) +
+                  '. Elle sera conservée.'
+                : draft.routeDestination
+                  ? 'Destination du scénario · ' +
+                    vertexName(draft.routeDestination)
+                  : 'Choisissez une destination sur la carte pour suivre un trajet.'}
+            </p>
+            <label>
+              <input
+                type="checkbox"
+                checked={!!draft.routeStepFree}
+                onChange={(e) => edit('routeStepFree', e.target.checked)}
+              />
+              Simuler un trajet sans marches
+            </label>
+            <p>La préférence sans marches du profil reste prioritaire.</p>
+            <details>
+              <summary>
+                Passages à fermer ({draft.closedPassages?.length ?? 0})
+              </summary>
+              {campusGraph.edges.map((edge) => (
+                <label key={edge.id}>
+                  <input
+                    type="checkbox"
+                    checked={draft.closedPassages?.includes(edge.id) ?? false}
+                    onChange={(e) =>
+                      edit(
+                        'closedPassages',
+                        e.target.checked
+                          ? [...(draft.closedPassages ?? []), edge.id]
+                          : (draft.closedPassages ?? []).filter(
+                              (id) => id !== edge.id,
+                            ),
+                      )
+                    }
+                  />
+                  {passageName(edge)}
+                </label>
+              ))}
+            </details>
+          </fieldset>
+          <fieldset>
             <legend>Services du campus</legend>
             {services.map((s) => {
               const status = draft.services[s.id]
               return (
                 <div key={s.id} className="service-status">
                   <strong>{s.name}</strong>
-                  <Choice
-                    label={'Affluence · ' + s.name}
-                    value={status.crowd}
-                    options={crowds}
-                    onChange={(crowd) =>
-                      edit('services', {
-                        ...draft.services,
-                        [s.id]: { ...status, crowd },
-                      })
-                    }
-                  />
+                  <label>
+                    Affluence · {s.name} ·{' '}
+                    {status.crowdPercent ?? simulatedCrowd[status.crowd]} %
+                    <input
+                      type="range"
+                      min="0"
+                      max="100"
+                      value={
+                        status.crowdPercent ?? simulatedCrowd[status.crowd]
+                      }
+                      onChange={(e) => {
+                        const value = Number(e.target.value)
+                        edit('services', {
+                          ...draft.services,
+                          [s.id]: {
+                            ...status,
+                            crowdPercent: value,
+                            crowd:
+                              value > thresholds.crowdAbove
+                                ? 'Saturée'
+                                : value >= thresholds.mediumCrowd
+                                  ? 'Modérée'
+                                  : 'Faible',
+                          },
+                        })
+                      }}
+                    />
+                  </label>
                   <label>
                     <input
                       type="checkbox"
@@ -249,6 +344,82 @@ export function Simulator() {
           </div>
           <div role="status">{message}</div>
         </form>
+        {scenario && (
+          <section className="card detail">
+            <h2>Scénario appliqué</h2>
+            <p>
+              {scenario.date} · {scenario.time} · {facts.place} ·{' '}
+              {facts.activity} · {facts.need}
+            </p>
+            <p>
+              {facts.light} % de luminosité ·{' '}
+              {facts.online ? 'En ligne' : 'Hors ligne'} · {facts.device} ·
+              Accessibilité · {facts.accessibility}
+            </p>
+            <ul>
+              {facts.services.map((s) => (
+                <li key={s.id}>
+                  {s.name} · {s.crowd} % d’affluence ·{' '}
+                  {scenario.services[s.id].available
+                    ? 'Disponible dans le scénario'
+                    : 'Indisponible dans le scénario'}{' '}
+                  · État interprété · {s.state}
+                </li>
+              ))}
+            </ul>
+            <h3>Adaptations en vigueur</h3>
+            <ul>
+              {Object.entries(view.effects)
+                .filter(([, e]) => e.rule && e.rule !== 'R04')
+                .map(([key, e]) => (
+                  <li key={key}>
+                    {e.rule} · {e.attribute} · {e.result}. {e.reason}
+                  </li>
+                ))}
+            </ul>
+            <p>
+              {view.effects.theme.result} · {view.effects.theme.reason}
+            </p>
+            {routePair && (
+              <section>
+                <h3>Itinéraire avant et après</h3>
+                <p>Avant · {routeLabel(routePair.before)}</p>
+                <p>Après · {routeLabel(routePair.after)}</p>
+                {routePair.before?.meters != null &&
+                  routePair.after?.meters != null && (
+                    <p>
+                      Variation ·{' '}
+                      {routePair.after.meters - routePair.before.meters} m
+                      fictifs
+                    </p>
+                  )}
+                {routePair.after && (
+                  <>
+                    <ConstraintText route={routePair.after} />
+                    <p>
+                      {comparisonReason(routePair.before, routePair.after)}{' '}
+                      {routePair.after.reason}
+                    </p>
+                    <Link to={'/carte?trajet=' + routePair.after.destination}>
+                      Voir l’itinéraire
+                    </Link>
+                  </>
+                )}
+              </section>
+            )}
+            <RankingComparison />
+            <h3>Avant et après l’application</h3>
+            {comparison?.length ? (
+              <ChangeList entries={comparison} />
+            ) : (
+              <p>
+                {comparison
+                  ? 'Les décisions visibles sont identiques.'
+                  : 'Scénario restauré. Le comparatif commence à la prochaine application.'}
+              </p>
+            )}
+          </section>
+        )}
       </div>
     </>
   )

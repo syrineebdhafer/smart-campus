@@ -1,3 +1,4 @@
+import { RouteLink } from '../components/RouteDetails'
 import { Link } from 'react-router-dom'
 import {
   CalendarDays,
@@ -7,17 +8,19 @@ import {
   GraduationCap,
   SlidersHorizontal,
   Sparkles,
-  BookOpen,
-  Utensils,
   ChevronRight,
   Compass,
 } from 'lucide-react'
 import { CampusPlan } from '../components/CampusPlan'
 import { useCampus } from '../context/contextManager'
-import { services, suggestions } from '../data/campus'
+import { services } from '../data/campus'
+import { FeaturedServices } from '../components/AdaptiveCampus'
 import { ContextOverview } from '../components/ContextOverview'
+import { scoreLabel } from '../utils/scoreFormat'
 export function Dashboard() {
+  const ranking = useCampus((s) => s.ranking)
   const context = useCampus((state) => state.context)
+  const fallback = useCampus((s) => s.view.fallback)
   const simulated = context.mode === 'simulation'
   const place = services.find((s) => s.id === context.spatial.placeId.value)
   const date = new Intl.DateTimeFormat('fr-FR', {
@@ -102,6 +105,7 @@ export function Dashboard() {
           </article>
         ))}
       </div>
+      <FeaturedServices />
       <div className="lower">
         <section className="card">
           <div className="card-head">
@@ -111,22 +115,24 @@ export function Dashboard() {
             </h2>
             <Link to="/recommandations">Tout voir</Link>
           </div>
-          <p className="card-note">Exemples de suggestions contextuelles</p>
-          {suggestions.map((s, i) => {
-            const Icon = i ? Utensils : BookOpen
-            return (
-              <Link className="row" key={s.id} to={'/services/' + s.id}>
-                <span className={'icon-tile ' + (i ? 'amber' : 'blue')}>
-                  <Icon size={18} />
-                </span>
+          {ranking.best ? (
+            <>
+              <Link className="row" to={'/services/' + ranking.best.id}>
                 <div>
-                  <strong>{s.title}</strong>
-                  <span>{s.reason}</span>
+                  <strong>
+                    {ranking.best.name} · {scoreLabel(ranking.best.score)}
+                    {ranking.best.partial ? ' · partiel' : ''}
+                  </strong>
+                  <span>{ranking.best.reason}</span>
                 </div>
-                <ChevronRight size={16} />
               </Link>
-            )
-          })}
+              <RouteLink id={ranking.best.id} />
+            </>
+          ) : (
+            <p className="card-note">
+              Aucune visite compatible confirmée pour le contexte actuel.
+            </p>
+          )}
         </section>
         <section className="card">
           <div className="card-head">
@@ -162,6 +168,12 @@ export function Dashboard() {
           ))}
         </section>
       </div>
+      {fallback && (
+        <p className="card-note fallback-note">
+          Certaines observations sont indisponibles. Leur source figure
+          ci-dessous.
+        </p>
+      )}
       <ContextOverview />
     </>
   )

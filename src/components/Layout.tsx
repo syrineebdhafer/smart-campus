@@ -10,6 +10,7 @@ import {
   PanelLeft,
   FlaskConical,
 } from 'lucide-react'
+import { ContextBanner } from './AdaptiveCampus'
 import { groups } from './navigation'
 import { useCampus } from '../context/contextManager'
 import { useTheme } from '../hooks/useTheme'
@@ -21,7 +22,10 @@ export function Layout() {
   const read = useCampus((state) => state.read)
   const storageError = useCampus((state) => state.storageError)
   useEffect(() => observeBrowser(useCampus.getState().refresh), [])
-  const unread = notifications.filter((n) => !read.includes(n.id)).length
+  const notices = useCampus((s) => s.notices)
+  const unread = [...notifications, ...notices].filter(
+    (n) => !read.includes(n.id),
+  ).length
   const title =
     groups.flatMap((g) => g.items).find((i) => i.to === pathname)?.label ??
     (pathname.startsWith('/services/')
@@ -122,6 +126,7 @@ export function Layout() {
               cette session.
             </p>
           )}
+          <ContextBanner />
           <Outlet />
         </main>
       </div>

@@ -1,3 +1,4 @@
+import { services } from '../data/campus'
 import { useCampus } from '../context/contextManager'
 import { activities, needs, accessibilityOptions } from '../types/campus'
 
@@ -53,6 +54,35 @@ export function DeclaredPreferences() {
           save({ ...preferences, accessibility: v === empty ? null : v })
         }
       />
+      <fieldset>
+        <legend>Préférences de recommandation dans les deux modes</legend>
+        <label>
+          Service favori
+          <select
+            value={preferences.favoriteId ?? ''}
+            onChange={(e) =>
+              save({ ...preferences, favoriteId: e.target.value || null })
+            }
+          >
+            <option value="">Aucun favori</option>
+            {services.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          <input
+            type="checkbox"
+            checked={!!preferences.stepFreeRequired}
+            onChange={(e) =>
+              save({ ...preferences, stepFreeRequired: e.target.checked })
+            }
+          />
+          Accès sans marches requis
+        </label>
+      </fieldset>
     </section>
   )
 }

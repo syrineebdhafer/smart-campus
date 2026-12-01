@@ -1,42 +1,76 @@
+import { RecommendationCard } from '../components/RecommendationDetails'
+import { eligibilityLabels } from '../engines/recommendationEngine'
 import { DeclaredPreferences } from '../components/ContextFields'
 import { Link } from 'react-router-dom'
-import { Bell, Sparkles, Moon, Sun } from 'lucide-react'
+import { Bell, Moon, Sun } from 'lucide-react'
 import { PageTitle, EmptyState } from '../components/UI'
-import { notifications, suggestions } from '../data/campus'
+import { notifications } from '../data/campus'
 import { useCampus } from '../context/contextManager'
 export function Recommendations() {
+  const ranking = useCampus((s) => s.ranking)
   return (
     <>
       <PageTitle
         title="Recommandations"
-        description="Ces exemples illustrent les futures suggestions contextuelles."
+        description="Les services du campus classés selon votre situation."
       />
-      <div className="service-grid">
-        {suggestions.map((s) => (
-          <article key={s.id} className="card detail">
-            <span className="icon-tile blue">
-              <Sparkles />
-            </span>
-            <h2>{s.title}</h2>
-            <p>{s.reason}</p>
-            <Link to={'/services/' + s.id}>Voir le service</Link>
-          </article>
+      <div className="stack">
+        {ranking.best ? (
+          <RecommendationCard
+            item={ranking.best}
+            heading="Meilleur choix immédiat"
+          />
+        ) : (
+          <EmptyState
+            title="Aucune visite immédiate recommandée"
+            description="Consultez les états ci-dessous ou modifiez votre besoin dans le profil ou le simulateur."
+          />
+        )}
+        {ranking.alternatives.map((item) => (
+          <RecommendationCard
+            key={item.id}
+            item={item}
+            heading="Autre visite compatible"
+          />
         ))}
+        {ranking.items
+          .filter((i) => i.eligibility !== 'now')
+          .map((item) => (
+            <RecommendationCard
+              key={item.id}
+              item={item}
+              heading={eligibilityLabels[item.eligibility]}
+            />
+          ))}
       </div>
+      <Link to="/services">Consulter tout l’annuaire</Link>
     </>
   )
 }
 export function Notifications() {
   const read = useCampus((state) => state.read)
+  const notices = useCampus((s) => s.notices)
+  const messages = [
+    ...notifications,
+    ...notices.map((e) => ({
+      id: e.id,
+      title: e.attribute + ' · ' + e.result,
+      body:
+        e.reason +
+        ' (' +
+        (e.mode === 'real' ? 'Mode réel' : 'Simulation') +
+        ')',
+    })),
+  ]
   const markRead = useCampus((state) => state.markRead)
   return (
     <>
       <PageTitle
         title="Notifications"
-        description="Les messages de démonstration du campus."
+        description="Messages du campus et alertes contextuelles de cette session."
       />
       <div className="stack">
-        {notifications.map((n) => (
+        {messages.map((n) => (
           <article key={n.id} className="card detail">
             <span className="meta">
               <Bell size={16} />
@@ -56,7 +90,7 @@ export function Notifications() {
   )
 }
 export function Profile() {
-  const theme = useCampus((state) => state.theme)
+  const theme = useCampus((state) => state.declaredTheme)
   const setTheme = useCampus((state) => state.setTheme)
   return (
     <>
@@ -71,6 +105,13 @@ export function Profile() {
         <fieldset>
           <legend>Thème de l’interface</legend>
           <div className="choices">
+            <button
+              className="secondary"
+              aria-pressed={theme === null}
+              onClick={() => setTheme(null)}
+            >
+              Automatique
+            </button>
             {(
               [
                 { id: 'light', name: 'Clair', icon: Sun },
@@ -91,20 +132,6 @@ export function Profile() {
         </fieldset>
       </section>
       <DeclaredPreferences />
-    </>
-  )
-}
-export function Journal() {
-  return (
-    <>
-      <PageTitle
-        title="Journal des adaptations"
-        description="Historique des décisions prises par le moteur d’adaptation."
-      />
-      <EmptyState
-        title="Aucune adaptation enregistrée"
-        description="Le moteur d’adaptation sera développé dans une prochaine phase. Modifier le scénario actualise uniquement les données simulées."
-      />
     </>
   )
 }

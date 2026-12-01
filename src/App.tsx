@@ -8,9 +8,9 @@ import {
   Recommendations,
   Notifications,
   Profile,
-  Journal,
   NotFound,
 } from './pages/StudentPages'
+import { Journal } from './pages/Journal'
 export function AppRoutes() {
   return (
     <Routes>

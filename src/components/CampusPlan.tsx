@@ -1,3 +1,5 @@
+import { campusGraph } from '../data/campusGraph'
+import type { Network, Route } from '../engines/navigationEngine'
 import { services } from '../data/campus'
 type Point = [number, number, number?]
 function project([x, y, z = 0]: Point) {
@@ -145,7 +147,99 @@ function Tree({ x, y }: { x: number; y: number }) {
     </g>
   )
 }
-export function CampusPlan({ selected }: { selected?: string }) {
+function NetworkLayer({
+  network,
+  route,
+}: {
+  network: Network
+  route: Route | null
+}) {
+  const coords = (id: string) => {
+    const v = campusGraph.vertices.find((n) => n.id === id)!
+    return project([v.x, v.y])
+  }
+  const active = new Set(route?.edges.map((e) => e.id))
+  return (
+    <g>
+      {campusGraph.edges.map((e) => {
+        const [x1, y1] = coords(e.from),
+          [x2, y2] = coords(e.to)
+        const closed = !e.open || network.constraints.closed.includes(e.id)
+        return (
+          <g key={e.id}>
+            <title>
+              {e.id} ·{' '}
+              {closed ? 'Fermé' : e.stepFree ? 'Sans marches' : 'Escaliers'} ·{' '}
+              {e.meters} m
+            </title>
+            <line
+              {...{ x1, y1, x2, y2 }}
+              stroke="#fff"
+              strokeWidth={active.has(e.id) ? 7 : 4}
+            />
+            <line
+              {...{ x1, y1, x2, y2 }}
+              stroke={closed ? '#b42328' : e.stepFree ? '#486155' : '#995915'}
+              strokeWidth={3}
+              strokeDasharray={closed ? '4 3' : e.stepFree ? undefined : '1 3'}
+            />
+            {active.has(e.id) && (
+              <line
+                {...{ x1, y1, x2, y2 }}
+                stroke="#2459dd"
+                strokeWidth={4}
+                strokeDasharray={e.stepFree ? undefined : '6 2'}
+              />
+            )}
+          </g>
+        )
+      })}
+      {campusGraph.vertices.map((v) => {
+        const [x, y] = coords(v.id),
+          start = v.id === network.origin,
+          end = v.id === route?.destination
+        return (
+          <g key={v.id}>
+            <title>{v.name}</title>
+            <circle
+              cx={x}
+              cy={y}
+              r={start || end ? 6 : 2.5}
+              fill={start ? '#087452' : end ? '#6d28d9' : 'white'}
+              stroke="#20384b"
+            />
+            {start && end && <circle cx={x} cy={y} r={3} fill="#6d28d9" />}
+            {(start || end) && (
+              <text
+                x={x + 7}
+                y={y - 5}
+                fontSize={8}
+                fontWeight="bold"
+                stroke="white"
+                strokeWidth={2.5}
+                paintOrder="stroke"
+                fill="#15243a"
+              >
+                {start && end ? 'D/A' : start ? 'D' : 'A'}
+              </text>
+            )}
+          </g>
+        )
+      })}
+    </g>
+  )
+}
+export function CampusPlan({
+  selected,
+  network,
+  route = null,
+  zoom = 1,
+}: {
+  selected?: string
+  network?: Network
+  route?: Route | null
+  zoom?: number
+}) {
   const trees = [
     [1, 1],
     [2, 1],
@@ -177,7 +271,7 @@ export function CampusPlan({ selected }: { selected?: string }) {
   const pin = project(active ? [active.x, active.y, 32] : [3, 2, 38])
   return (
     <svg
-      viewBox="42 34 380 198"
+      viewBox={`${232 - 190 / zoom} ${133 - 99 / zoom} ${380 / zoom} ${198 / zoom}`}
       role="img"
       aria-label="Maquette isométrique du campus fictif"
       className="campus-plan"
@@ -210,6 +304,7 @@ export function CampusPlan({ selected }: { selected?: string }) {
         fill="#ece3ca"
       />
       {objects.sort((a, b) => a.depth - b.depth).map((o) => o.el)}
+      {network && <NetworkLayer network={network} route={route} />}
       {active && (
         <g transform={`translate(${pin[0]} ${pin[1]})`}>
           <path

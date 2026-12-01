@@ -29,15 +29,21 @@ export type Datum<T> =
   | { source: Exclude<Source, 'unavailable'>; value: T }
   | { source: 'unavailable'; value: null }
 export interface Preferences {
+  favoriteId?: string | null
+  stepFreeRequired?: boolean
   activity: Activity | null
   need: (typeof needs)[number] | null
   accessibility: (typeof accessibilityOptions)[number] | null
 }
 export interface ServiceStatus {
+  crowdPercent?: number
   crowd: (typeof crowds)[number]
   available: boolean
 }
 export interface Scenario {
+  closedPassages?: string[]
+  routeStepFree?: boolean
+  routeDestination?: string
   source: 'simulation'
   date: string
   time: string
@@ -45,6 +51,7 @@ export interface Scenario {
   activity: Activity
   need: NonNullable<Preferences['need']>
   accessibility: NonNullable<Preferences['accessibility']>
+  lightPercent?: number
   light: (typeof lightLevels)[number]
   services: Record<string, ServiceStatus>
   online: boolean
@@ -86,10 +93,15 @@ export interface CampusContext {
     period: Datum<string>
   }
   environmental: {
+    lightPercent: Datum<number>
     light: Datum<Scenario['light']>
     services: Record<
       string,
-      { crowd: Datum<ServiceStatus['crowd']>; available: Datum<boolean> }
+      {
+        crowdPercent: Datum<number>
+        crowd: Datum<ServiceStatus['crowd']>
+        available: Datum<boolean>
+      }
     >
   }
   technical: {
@@ -101,6 +113,7 @@ export interface CampusContext {
   }
 }
 export interface CampusService {
+  stepFree: boolean | null
   id: string
   name: string
   category: string
