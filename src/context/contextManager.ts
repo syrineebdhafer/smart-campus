@@ -385,7 +385,9 @@ export function createCampusStore() {
         if (scenario) {
           next.date = old.date
           next.time = old.time
-          next.online = old.online
+          if(next.online!==old.online&&next.width===old.width&&next.height===old.height&&next.systemTheme===old.systemTheme){
+            set({sensors:next});return
+          }
         }
         if (
           (Object.keys(next) as (keyof Sensors)[]).some(

@@ -77,3 +77,16 @@ Les 62 cas antérieurs sont conservés. Les trois préréglages ajoutés exercen
 | Classement et navigation locale | Un pôle isolé sort des visites immédiates. Hors ligne, le lien de la recommandation ouvre le plan. Un départ manuel à l’entrée nord donne 72 m vers la bibliothèque et 76 points de proximité. L’effacement retire le trajet. |
 
 Les valeurs historiques du pôle informatique ont changé avec les 80 m autorisés depuis la bibliothèque : **85⅓** avec le favori bibliothèque et environ **89,82** après renormalisation sans favori. Le test d’égalité utilise désormais une proximité inconnue identique pour les deux services ; depuis le restaurant, les distances réelles du modèle diffèrent. Le précédent tableau de phase 4 décrit les résultats de cette phase à sa date de validation.
+
+## Phase 6 — Cache et continuité en mobilité
+
+| Vérification exécutée | Attendu | Observé |
+| --- | --- | --- |
+| Compilation et analyse statique | Manifeste et worker produits, lint réussi | Les deux commandes aboutissent. Neuf ressources précachées. |
+| Suite Vitest | Conserver les 83 tests et valider les nouveaux comportements | 88 tests réussis dans six fichiers. |
+| Proposition d’installation et affichage autonome | Bouton utilisable uniquement pendant une offre native | Offre consommée au clic, retirée après installation et masquée en standalone. |
+| Changement de version et échec d’installation | Attendre le choix de l’utilisateur, recharger une fois, identifier un premier cache en échec | Comportements vérifiés avec événements de cycle de vie contrôlés. |
+| Connexions réelle et simulée | L’indicateur suit la coupure et le retour du navigateur pendant le scénario | Contexte simulé conservé, trajet local de 105 m et journal stable. |
+| Aperçu compilé dans Chrome 158 | Recharger les neuf interfaces hors ligne, retrouver le favori, appliquer un scénario et calculer le trajet | Neuf réponses de navigation servies par le worker, favori bibliothèque conservé, trajet sans marches de 200 m, bibliothèque centrale en tête, retour en ligne détecté. |
+
+Le protocole reproductible et les limites de couverture figurent dans la [validation navigateur](PWA_OFFLINE.md).

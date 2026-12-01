@@ -71,7 +71,7 @@ Un événement du navigateur suit la même chaîne à partir de la publication d
 
 Les préférences, le scénario et les lectures des messages statiques utilisent les clés locales existantes. Les événements, les notifications contextuelles, leur lecture et la sélection de visite vivent en mémoire pour la session. Le journal et les notifications retiennent chacun les 150 entrées les plus récentes. Réinitialiser le journal laisse la vue active et les notifications en place. L’export JSON contient la sélection filtrée, avec l’horodatage ISO de chaque événement.
 
-Le journal reçoit les libellés des décisions et les observations nécessaires à leur explication. Il ne sérialise ni l’objet de contexte complet ni les coordonnées GPS. Le comportement dégradé préserve les fonctions déjà chargées. Le démarrage hors ligne après rechargement dépendra de la future phase PWA.
+Le journal reçoit les libellés des décisions et les observations nécessaires à leur explication. Il ne sérialise ni l’objet de contexte complet ni les coordonnées GPS. Le comportement dégradé préserve les fonctions déjà chargées. En production, le navigateur enregistre le Service Worker généré par Workbox. Celui-ci sert l’index précaché lors du rechargement d’une route React et retrouve les ressources locales par version. Le module de cycle de vie PWA transmet les propositions natives d’installation et de mise à jour aux composants du layout. Les préférences et les moteurs restent gérés par l’application. Le [diagramme de séquence PWA](PWA_OFFLINE.md) détaille ce flux.
 
 ## Publication du classement
 

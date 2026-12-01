@@ -103,3 +103,9 @@ Le même plan isométrique accueille quatre bâtiments tirés du catalogue, troi
 La proximité du classement repose sur la distance autorisée ; les cinq poids restent inchangés. Le store conserve la destination choisie, recalcule après modification des contraintes et partage les résultats entre carte, simulateur et recommandations. Les dix préréglages comprennent trois parcours de navigation. Les événements NAV complètent les familles R et REC.
 
 Les validations réussissent avec 83 tests. Le [dossier navigation](NAVIGATION_ENGINE.md) détaille le modèle, l’algorithme, la complexité et les parcours vérifiés. Aucune dépendance, API cartographique ni infrastructure serveur supplémentaire.
+
+## 1er décembre 2026 · Phase 6 — Continuité hors ligne
+
+La compilation utilise la dépendance vite-plugin-pwa déjà installée et compatible avec Vite 8.4. Le précache contient neuf ressources de distribution. L’index de navigation dessert aussi les routes profondes. Les règles R03 et R04 conservent leur rôle sur le contexte effectif. L’en-tête suit la connexion réelle même pendant les dix scénarios. L’installation utilise la proposition du navigateur et la mise à jour en session attend une action explicite.
+
+Build et lint réussis, 88 tests réussis sur 88, dont cinq nouveaux. Sous Chrome 158, les neuf routes ont été rechargées hors ligne depuis le Service Worker. Le favori, le parcours sans marches de 200 m et les recommandations ont été vérifiés. Les conditions et limites de cette validation sont consignées dans le [dossier PWA](PWA_OFFLINE.md).

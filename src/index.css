@@ -1053,3 +1053,5 @@ html[data-accessible='true'] * {
   gap: 8px;
   padding: 5px;
 }
+.network-indicator{font-size:.77rem;color:var(--muted);font-weight:600;line-height:1.25}
+@media(max-width:620px){.network-indicator{max-width:7em}.top strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}

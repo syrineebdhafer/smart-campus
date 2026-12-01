@@ -10,6 +10,7 @@ import {
   PanelLeft,
   FlaskConical,
 } from 'lucide-react'
+import {NetworkStatus,PwaActions} from './PwaStatus'
 import { ContextBanner } from './AdaptiveCampus'
 import { groups } from './navigation'
 import { useCampus } from '../context/contextManager'
@@ -105,7 +106,7 @@ export function Layout() {
           <span>Mon espace</span>
           <ChevronRight size={14} />
           <strong>{title}</strong>
-          <div className="tools">
+          <div className="tools"><NetworkStatus/>
             <Link
               className="bell"
               aria-label={'Notifications, ' + unread + ' non lues'}
@@ -126,7 +127,7 @@ export function Layout() {
               cette session.
             </p>
           )}
-          <ContextBanner />
+          <PwaActions/><ContextBanner />
           <Outlet />
         </main>
       </div>

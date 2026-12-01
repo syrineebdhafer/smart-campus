@@ -37,7 +37,7 @@ Dans **Profil et préférences**, choisir le thème **Automatique**. Appliquer *
 
 Pour tester les services, appliquer **Service saturé** et ouvrir la fiche du restaurant. À 12 h 30, son ouverture et son affluence simulée permettent de constater le conseil de changer de créneau. Décocher sa disponibilité et réappliquer le scénario bloque la sélection de visite. La fiche et le plan restent consultables.
 
-Les quinze règles, leur ordre de priorité et les hypothèses de calendrier sont consignés dans le [catalogue des règles](docs/ADAPTATION_RULES.md). Les diagrammes de composants et de séquence figurent dans [l’architecture du système](docs/SYSTEM_ARCHITECTURE.md). Le [cahier de scénarios](docs/TEST_SCENARIOS.md) rassemble les résultats des 83 tests.
+Les quinze règles, leur ordre de priorité et les hypothèses de calendrier sont consignés dans le [catalogue des règles](docs/ADAPTATION_RULES.md). Les diagrammes de composants et de séquence figurent dans [l’architecture du système](docs/SYSTEM_ARCHITECTURE.md). Le [cahier de scénarios](docs/TEST_SCENARIOS.md) rassemble les résultats des 88 tests et de la validation hors ligne dans Chrome.
 
 ## Démontrer le classement des services
 
@@ -54,3 +54,7 @@ Depuis une fiche ou une recommandation, **Voir l’itinéraire** ouvre le plan e
 Pour comparer les trajets, effacer d’abord une éventuelle autre destination puis appliquer les trois derniers préréglages dans l’ordre. De la bibliothèque au restaurant, le parcours passe de **105 m** à **144 m** après fermeture du passage principal, puis à **200 m** dans le scénario sans marches. Le simulateur affiche la différence ; le journal permet de filtrer les événements de navigation. Ces exemples supposent que le profil n’impose pas déjà un trajet sans marches.
 
 Le [dossier du moteur de navigation](docs/NAVIGATION_ENGINE.md) contient le graphe, les contraintes, la formule de durée et le calcul détaillé.
+
+## Installer et utiliser Smart Campus hors ligne
+
+Compiler avec `npm run build`, servir avec `npm run preview` et ouvrir l’adresse locale en ligne une première fois. Lorsque **Installer Smart Campus** apparaît, sélectionner l’action et confirmer dans le navigateur. Après préparation du cache, les neuf interfaces et les moteurs fonctionnent lors d’un rechargement hors ligne. Une nouvelle version est signalée dans l’application et peut être appliquée depuis la bannière. La [documentation PWA](docs/PWA_OFFLINE.md) décrit le déploiement, le cache et la procédure de vérification.

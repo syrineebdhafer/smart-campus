@@ -4,12 +4,15 @@ import { services } from '../data/campus'
 import { campusHoursLabel } from '../data/adaptationConfig'
 export function ContextBanner() {
   const view = useCampus((s) => s.view)
+  const simulated=useCampus(s=>s.context.mode==='simulation')
+  const realOffline=useCampus(s=>s.sensors.online===false)
   const closed = useCampus((s) => s.facts.campusOpen === false)
   return (
     <div className="context-banners" aria-live="polite">
-      {view.offline && (
+      {realOffline&&<p>Réseau réel interrompu · L’application utilise ses ressources locales. Les informations distantes ne peuvent pas être actualisées.</p>}
+      {simulated && view.offline && (
         <p>
-          Mode dégradé · Connexion interrompue. L’annuaire, la carte et le
+          Mode dégradé · Connexion interrompue dans le scénario. L’annuaire, la carte et le
           simulateur restent accessibles.
         </p>
       )}

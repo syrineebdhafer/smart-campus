@@ -1,6 +1,7 @@
 import { ConstraintText } from '../components/RouteDetails'
 import { comparisonReason, routeLabel } from '../engines/navigationEvents'
 import { campusGraph, passageName, vertexName } from '../data/campusGraph'
+import {OfflineReadiness} from '../components/PwaStatus'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { MapPin, SlidersHorizontal } from 'lucide-react'
@@ -220,6 +221,7 @@ export function Simulator() {
                 options={['En ligne', 'Hors ligne']}
                 onChange={(v) => edit('online', v === 'En ligne')}
               />
+              {!draft.online&&<OfflineReadiness/>}
               <Choice
                 label="Dispositif simulé"
                 value={draft.device}
