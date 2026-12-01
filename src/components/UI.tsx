@@ -17,14 +17,16 @@ export function PageTitle({
 export function EmptyState({
   title,
   description,
+  heading: Heading = 'h2',
 }: {
   title: string
   description: string
+  heading?: 'h1' | 'h2'
 }) {
   return (
     <div className="card empty">
       <Inbox />
-      <h2>{title}</h2>
+      <Heading>{title}</Heading>
       <p>{description}</p>
     </div>
   )

@@ -96,6 +96,7 @@ export function ServiceDetails() {
       <>
         <EmptyState
           title="Service introuvable"
+          heading="h1"
           description="Ce service ne figure pas dans l’annuaire."
         />
         <Link to="/services">Retour aux services</Link>

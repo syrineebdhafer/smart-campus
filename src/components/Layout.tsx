@@ -1,6 +1,6 @@
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { observeBrowser } from '../context/acquisition'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   Layers3,
   Bell,
@@ -10,7 +10,7 @@ import {
   PanelLeft,
   FlaskConical,
 } from 'lucide-react'
-import {NetworkStatus,PwaActions} from './PwaStatus'
+import { NetworkStatus, PwaActions } from './PwaStatus'
 import { ContextBanner } from './AdaptiveCampus'
 import { groups } from './navigation'
 import { useCampus } from '../context/contextManager'
@@ -20,6 +20,32 @@ export function Layout() {
   useTheme()
   const { pathname } = useLocation()
   const [open, setOpen] = useState(false)
+  const menuButton = useRef<HTMLButtonElement>(null)
+  const closeButton = useRef<HTMLButtonElement>(null)
+  const restoreFocus = useRef<'menu' | 'content' | null>(null)
+  function closeMenu(target: 'menu' | 'content') {
+    if (!open) return
+    restoreFocus.current = target
+    setOpen(false)
+  }
+  useEffect(() => {
+    if (open) {
+      closeButton.current?.focus()
+      const desktop = window.matchMedia?.('(min-width: 851px)')
+      const resize = () => {
+        if (desktop?.matches) {
+          restoreFocus.current = 'content'
+          setOpen(false)
+        }
+      }
+      desktop?.addEventListener('change', resize)
+      return () => desktop?.removeEventListener('change', resize)
+    }
+    if (restoreFocus.current === 'menu') menuButton.current?.focus()
+    if (restoreFocus.current === 'content')
+      document.getElementById('content')?.focus()
+    restoreFocus.current = null
+  }, [open])
   const read = useCampus((state) => state.read)
   const storageError = useCampus((state) => state.storageError)
   useEffect(() => observeBrowser(useCampus.getState().refresh), [])
@@ -34,23 +60,40 @@ export function Layout() {
       : 'Page introuvable')
   return (
     <div className="shell">
-      <a className="skip" href="#content">
+      <a className="skip" href="#content" inert={open}>
         Aller au contenu
       </a>
       {open && (
         <button
           className="scrim"
           aria-label="Fermer le menu"
-          onClick={() => setOpen(false)}
+          tabIndex={-1}
+          onClick={() => closeMenu('menu')}
         />
       )}
       <aside
+        id="campus-navigation"
+        role={open ? 'dialog' : undefined}
+        aria-modal={open || undefined}
+        aria-label={open ? 'Menu principal' : undefined}
         className={open ? 'sidebar open' : 'sidebar'}
         onKeyDown={(e) => {
-          if (e.key === 'Escape') setOpen(false)
+          if (e.key === 'Escape') closeMenu('menu')
+          if (!open || e.key !== 'Tab') return
+          const links =
+            e.currentTarget.querySelectorAll<HTMLElement>('a,button')
+          const first = links[0],
+            last = links[links.length - 1]
+          if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault()
+            last.focus()
+          } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault()
+            first.focus()
+          }
         }}
       >
-        <Link className="brand" to="/" onClick={() => setOpen(false)}>
+        <Link className="brand" to="/" onClick={() => closeMenu('content')}>
           <span>
             <Layers3 />
           </span>
@@ -58,8 +101,9 @@ export function Layout() {
         </Link>
         <button
           className="mobile close icon-btn"
+          ref={closeButton}
           aria-label="Fermer le menu"
-          onClick={() => setOpen(false)}
+          onClick={() => closeMenu('menu')}
         >
           <X />
         </button>
@@ -72,7 +116,7 @@ export function Layout() {
                   end={to === '/'}
                   key={to}
                   to={to}
-                  onClick={() => setOpen(false)}
+                  onClick={() => closeMenu('content')}
                 >
                   <Icon size={18} />
                   {label}
@@ -92,11 +136,13 @@ export function Layout() {
           </div>
         </div>
       </aside>
-      <div className="workspace">
+      <div className="workspace" inert={open}>
         <header className="top">
           <button
             aria-label="Ouvrir le menu"
             aria-expanded={open}
+            ref={menuButton}
+            aria-controls="campus-navigation"
             className="mobile icon-btn"
             onClick={() => setOpen(true)}
           >
@@ -106,7 +152,8 @@ export function Layout() {
           <span>Mon espace</span>
           <ChevronRight size={14} />
           <strong>{title}</strong>
-          <div className="tools"><NetworkStatus/>
+          <div className="tools">
+            <NetworkStatus />
             <Link
               className="bell"
               aria-label={'Notifications, ' + unread + ' non lues'}
@@ -127,7 +174,8 @@ export function Layout() {
               cette session.
             </p>
           )}
-          <PwaActions/><ContextBanner />
+          <PwaActions />
+          <ContextBanner />
           <Outlet />
         </main>
       </div>

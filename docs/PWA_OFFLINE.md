@@ -53,3 +53,7 @@ L’en-tête suit le signal réseau du navigateur, y compris pendant une simulat
 Sur Chrome 158, le test de la version compilée a observé neuf URL distinctes en cache. Chacune des neuf routes a reçu sa réponse de navigation du Service Worker après rechargement hors ligne. Le favori a été conservé, le trajet sans marches vers le restaurant a donné **200 m fictifs**, la bibliothèque centrale est apparue comme meilleur choix et l’indicateur est revenu en ligne. Le navigateur a signalé zéro erreur d’installabilité. Le dialogue d’installation et le changement de version sont couverts par des tests d’événements. L’installation dans le système et une migration réelle entre deux déploiements restent à vérifier.
 
 Une première visite sans réseau, la suppression du stockage ou son éviction par le navigateur peuvent rendre l’application indisponible. Le signal réseau décrit la connectivité rapportée par le navigateur. Il ne garantit pas la disponibilité d’un serveur distant. La validation navigateur a porté sur Chrome de bureau. Les comportements propres à Safari et aux lanceurs mobiles restent à tester sur appareil.
+
+## Contrôle final de phase 7
+
+Après retrait du sprite Vite inutilisé, le précache compte huit URL distinctes. Les neuf routes et le retour réseau ont été revérifiés. Une mise à jour entre deux compilations a été exécutée avec un brouillon ouvert, une confirmation explicite, un rechargement et conservation du favori. La validation sur un appareil mobile physique reste ouverte. [Audit final](FINAL_AUDIT.md).

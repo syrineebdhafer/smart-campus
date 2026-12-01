@@ -140,6 +140,7 @@ export function NotFound() {
     <>
       <EmptyState
         title="Page introuvable"
+        heading="h1"
         description="Cette adresse ne correspond à aucune page du campus."
       />
       <Link to="/">Revenir au tableau de bord</Link>

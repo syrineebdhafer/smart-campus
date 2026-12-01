@@ -109,3 +109,9 @@ Les validations réussissent avec 83 tests. Le [dossier navigation](NAVIGATION_E
 La compilation utilise la dépendance vite-plugin-pwa déjà installée et compatible avec Vite 8.4. Le précache contient neuf ressources de distribution. L’index de navigation dessert aussi les routes profondes. Les règles R03 et R04 conservent leur rôle sur le contexte effectif. L’en-tête suit la connexion réelle même pendant les dix scénarios. L’installation utilise la proposition du navigateur et la mise à jour en session attend une action explicite.
 
 Build et lint réussis, 88 tests réussis sur 88, dont cinq nouveaux. Sous Chrome 158, les neuf routes ont été rechargées hors ligne depuis le Service Worker. Le favori, le parcours sans marches de 200 m et les recommandations ont été vérifiés. Les conditions et limites de cette validation sont consignées dans le [dossier PWA](PWA_OFFLINE.md).
+
+## 1er décembre 2026 · Phase 7 — Audit de finalisation
+
+La mesure initiale dans Chrome a localisé un débordement du simulateur sur les deux plus petites fenêtres. La correction de grille s’accompagne d’un parcours clavier mobile, de titres principaux pour les pages d’erreur et d’ajustements du thème sombre. Cinq ressources résiduelles sans référence ont été retirées. Le cache contient maintenant huit URL. Les 88 tests antérieurs et les deux nouveaux cas réussissent.
+
+Le [bilan d’audit](FINAL_AUDIT.md) détaille les 90 vues contrôlées, la validation de la PWA entre deux compilations et les limites. Le [guide de démonstration](DEMO_GUIDE.md), la [correspondance académique](ACADEMIC_MAPPING.md) et les [captures](screenshots/) sont prêts pour la soutenance.

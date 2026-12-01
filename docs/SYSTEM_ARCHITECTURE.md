@@ -75,7 +75,7 @@ Le journal reçoit les libellés des décisions et les observations nécessaires
 
 ## Publication du classement
 
-Le raisonnement expose la plage d’ouverture et l’état opérationnel de chaque service. Le moteur de recommandation utilise ces faits, la proximité par zone, l’affluence et les déclarations du profil. Zustand publie le classement et les adaptations dans la même mise à jour. Le tableau de bord, l’annuaire, les fiches et les recommandations lisent le résultat commun. Une déconnexion laisse la consultation locale disponible.
+Le raisonnement expose la plage d’ouverture et l’état opérationnel de chaque service. Le moteur de recommandation utilise ces faits, la distance autorisée calculée par Dijkstra, l’affluence et les déclarations du profil. Zustand publie le classement et les adaptations dans la même mise à jour. Le tableau de bord, l’annuaire, les fiches et les recommandations lisent le résultat commun. Une déconnexion laisse la consultation locale disponible.
 
 Les changements de sélection alimentent le journal et les notifications avec des identifiants REC. Le simulateur conserve deux instantanés du classement pour expliquer le dernier scénario appliqué. Le détail du calcul est décrit dans le [modèle de recommandation](RECOMMENDATION_ENGINE.md).
 

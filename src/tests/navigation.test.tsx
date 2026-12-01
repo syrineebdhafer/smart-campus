@@ -25,6 +25,15 @@ afterEach(() => {
 })
 
 describe('Navigation et interactions', () => {
+  it.each([
+    ['/services/inexistant', 'Service introuvable', 'Retour aux services'],
+    ['/adresse-inconnue', 'Page introuvable', 'Revenir au tableau de bord'],
+  ])('identifie la page en erreur et son lien de retour pour %s', (path, title, link) => {
+    visit(path)
+    expect(screen.getByRole('heading', { level: 1, name: title })).toBeTruthy()
+    fireEvent.click(screen.getByRole('link', { name: link }))
+    expect(screen.queryByRole('heading', { level: 1, name: title })).toBeNull()
+  })
   it('relie toutes les destinations du menu', () => {
     visit()
     const menu = within(screen.getByRole('navigation'))

@@ -90,3 +90,7 @@ Les valeurs historiques du pôle informatique ont changé avec les 80 m autoris�
 | Aperçu compilé dans Chrome 158 | Recharger les neuf interfaces hors ligne, retrouver le favori, appliquer un scénario et calculer le trajet | Neuf réponses de navigation servies par le worker, favori bibliothèque conservé, trajet sans marches de 200 m, bibliothèque centrale en tête, retour en ligne détecté. |
 
 Le protocole reproductible et les limites de couverture figurent dans la [validation navigateur](PWA_OFFLINE.md).
+
+## Phase 7 — Validation finale
+
+Les deux nouveaux cas de navigation ouvrent une adresse de service invalide et une route inconnue. Ils retrouvent le titre principal de l’erreur, puis suivent son lien de retour. Les six fichiers Vitest totalisent **90 tests réussis**. Le build et le lint réussissent. Le [bilan final](FINAL_AUDIT.md) rapporte séparément les mesures des 90 vues, les dix scénarios appliqués dans Chrome, les rechargements hors ligne et la mise à jour entre deux compilations.
